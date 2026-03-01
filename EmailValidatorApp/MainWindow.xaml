@@ -1,0 +1,338 @@
+﻿<Window x:Class="EmailValidatorApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Валидатор Email адресов" 
+        Height="700" Width="900"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI"
+        Background="#F5F5F5">
+
+    <Window.Resources>
+        <Style TargetType="Border">
+            <Setter Property="Margin" Value="10"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="BorderBrush" Value="#CCC"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="BorderBrush" Value="#2196F3"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="MinWidth" Value="120"/>
+        </Style>
+
+        <Style x:Key="SuccessButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#4CAF50"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style x:Key="InfoButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#2196F3"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style x:Key="ClearButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#FF9800"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <!-- Стили для текстовых блоков результата -->
+        <Style x:Key="ResultValidText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#4CAF50"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+
+        <Style x:Key="ResultInvalidText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#F44336"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Заголовок -->
+        <TextBlock Grid.Row="0" 
+                   Text="Валидатор Email адресов" 
+                   FontSize="26" FontWeight="Bold" 
+                   HorizontalAlignment="Center" 
+                   Foreground="#1976D2"
+                   Margin="0,0,0,20"/>
+
+        <!-- Описание -->
+        <TextBlock Grid.Row="1" 
+                   Text="Проверка email адресов согласно RFC стандартам" 
+                   FontSize="14" 
+                   HorizontalAlignment="Center" 
+                   Foreground="#666"
+                   Margin="0,0,0,20"/>
+
+        <!-- Основная панель ввода -->
+        <Border Grid.Row="2" Background="White">
+            <StackPanel>
+                <TextBlock Text="Введите email для проверки:" 
+                           FontSize="16" FontWeight="SemiBold"
+                           Margin="5,0,5,10"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Grid.Column="0" 
+                             x:Name="EmailInputTextBox" 
+                             Text="user@example.com"
+                             FontSize="16"
+                             Padding="10,8"
+                             Height="45"
+                             KeyDown="EmailInputTextBox_KeyDown"/>
+
+                    <Button Grid.Column="1"
+                            x:Name="ValidateButton"
+                            Style="{StaticResource SuccessButton}"
+                            Content="Проверить"
+                            Click="ValidateButton_Click"
+                            Margin="5,5,0,5"/>
+
+                    <Button Grid.Column="2"
+                            x:Name="ClearButton"
+                            Style="{StaticResource ClearButton}"
+                            Content="Очистить"
+                            Click="ClearButton_Click"
+                            Margin="5"/>
+                </Grid>
+
+                <!-- Примеры email -->
+                <WrapPanel Margin="5,10,5,5">
+                    <TextBlock Text="Примеры: " 
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                    <Button Content="user@example.com" 
+                            Tag="user@example.com"
+                            Click="ExampleButton_Click"
+                            Margin="5,0"
+                            Padding="8,3"
+                            Height="30"
+                            Background="#E3F2FD"
+                            BorderBrush="#2196F3"/>
+                    <Button Content="first.last@sub.domain.co.uk" 
+                            Tag="first.last@sub.domain.co.uk"
+                            Click="ExampleButton_Click"
+                            Margin="5,0"
+                            Padding="8,3"
+                            Height="30"
+                            Background="#E3F2FD"
+                            BorderBrush="#2196F3"/>
+                    <Button Content="user+filter@gmail.com" 
+                            Tag="user+filter@gmail.com"
+                            Click="ExampleButton_Click"
+                            Margin="5,0"
+                            Padding="8,3"
+                            Height="30"
+                            Background="#E3F2FD"
+                            BorderBrush="#2196F3"/>
+                    <Button Content="invalid@.com" 
+                            Tag="invalid@.com"
+                            Click="ExampleButton_Click"
+                            Margin="5,0"
+                            Padding="8,3"
+                            Height="30"
+                            Background="#FFEBEE"
+                            BorderBrush="#F44336"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Результат валидации -->
+        <Border Grid.Row="3" Background="White">
+            <StackPanel>
+                <TextBlock Text="Результат проверки:" 
+                           FontSize="16" FontWeight="SemiBold"
+                           Margin="5,0,5,10"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Статус -->
+                    <TextBlock Grid.Row="0" Grid.Column="0" 
+                               Text="Статус:" 
+                               FontWeight="SemiBold"
+                               Margin="5"
+                               VerticalAlignment="Center"/>
+
+                    <TextBlock Grid.Row="0" Grid.Column="1" 
+                               x:Name="StatusTextBlock" 
+                               Text="Ожидание ввода..."
+                               FontSize="16"
+                               Margin="5"/>
+
+                    <!-- Нормализованный email -->
+                    <TextBlock Grid.Row="1" Grid.Column="0" 
+                               Text="Нормализованный:" 
+                               FontWeight="SemiBold"
+                               Margin="5"
+                               VerticalAlignment="Center"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="1" 
+                               x:Name="NormalizedEmailTextBlock" 
+                               Text="-"
+                               FontFamily="Consolas"
+                               Margin="5"/>
+
+                    <!-- Local-part -->
+                    <TextBlock Grid.Row="2" Grid.Column="0" 
+                               Text="Local-part:" 
+                               FontWeight="SemiBold"
+                               Margin="5"
+                               VerticalAlignment="Center"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="1" 
+                               x:Name="LocalPartTextBlock" 
+                               Text="-"
+                               FontFamily="Consolas"
+                               Margin="5"/>
+
+                    <!-- Domain-part -->
+                    <TextBlock Grid.Row="3" Grid.Column="0" 
+                               Text="Domain-part:" 
+                               FontWeight="SemiBold"
+                               Margin="5"
+                               VerticalAlignment="Center"/>
+
+                    <TextBlock Grid.Row="3" Grid.Column="1" 
+                               x:Name="DomainPartTextBlock" 
+                               Text="-"
+                               FontFamily="Consolas"
+                               Margin="5"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Детальная информация об ошибках и предупреждениях -->
+        <TabControl Grid.Row="4" Margin="10">
+            <TabItem Header="Ошибки">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="ErrorsItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" 
+                                           Foreground="#F44336"
+                                           Margin="5,2"
+                                           TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Предупреждения">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="WarningsItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" 
+                                           Foreground="#FF9800"
+                                           Margin="5,2"
+                                           TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Спецификация">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <TextBlock Text="Правила валидации email:" 
+                                   FontSize="16" FontWeight="Bold"
+                                   Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Общие правила:" 
+                                   FontSize="14" FontWeight="SemiBold"
+                                   Margin="0,5,0,5"/>
+                        <TextBlock Text="• Должен содержать ровно один символ @" 
+                                   Margin="20,2,0,2"/>
+                        <TextBlock Text="• Разделяется на local-part и domain-part" 
+                                   Margin="20,2,0,2"/>
+
+                        <TextBlock Text="Local-part (часть до @):" 
+                                   FontSize="14" FontWeight="SemiBold"
+                                   Margin="0,10,0,5"/>
+                        <TextBlock Text="• Длина: 1-64 символа" 
+                                   Margin="20,2,0,2"/>
+                        <TextBlock Text="• Допустимые символы: A-Z, a-z, 0-9, ! # $ % &apos; * + - / = ? ^ _ {{ | }} ~" 
+                                   Margin="20,2,0,2" 
+                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="• Точка (.) разрешена, но не в начале/конце и не две подряд" 
+                                   Margin="20,2,0,2"/>
+
+                        <TextBlock Text="Domain-part (часть после @):" 
+                                   FontSize="14" FontWeight="SemiBold"
+                                   Margin="0,10,0,5"/>
+                        <TextBlock Text="• Длина: 1-255 символов" 
+                                   Margin="20,2,0,2"/>
+                        <TextBlock Text="• Состоит из меток, разделенных точками" 
+                                   Margin="20,2,0,2"/>
+                        <TextBlock Text="• Метка: 1-63 символа, начинается и заканчивается буквой/цифрой" 
+                                   Margin="20,2,0,2"/>
+                        <TextBlock Text="• Допустимые символы в метке: A-Z, a-z, 0-9, дефис (-)" 
+                                   Margin="20,2,0,2"/>
+                        <TextBlock Text="• Дефис не может быть в начале или конце метки" 
+                                   Margin="20,2,0,2"/>
+                        <TextBlock Text="• Последняя метка (TLD) минимум 2 символа, только буквы" 
+                                   Margin="20,2,0,2"/>
+                        <TextBlock Text="• Регистр не важен (приводится к нижнему)" 
+                                   Margin="20,2,0,2"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- Статус бар -->
+        <Border Grid.Row="5" 
+                Background="#E3F2FD" 
+                Padding="10" 
+                Margin="0,10,0,0"
+                CornerRadius="5">
+            <TextBlock x:Name="FooterStatusTextBlock" 
+                       Text="Готов к работе" 
+                       Foreground="#1976D2" 
+                       FontStyle="Italic"/>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="EmailValidatorApp/EmailValidatorApp.csproj" />
+  <Project Path="EmailValidatorLibrary/EmailValidatorLibrary.csproj" />
+</Solution>
